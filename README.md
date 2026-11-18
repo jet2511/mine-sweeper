@@ -1,32 +1,60 @@
-# React + TypeScript + Vite
+# Windows 7 Minesweeper (Web Edition)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A pixel-faithful reproduction of the classic **Windows 7 / Vista Minesweeper** built using modern web technologies: **React 19**, **TypeScript**, **Vite**, **SVG Graphics**, and the **Web Audio API**.
 
-Currently, two official plugins are available:
+![Minesweeper](public/favicon.svg)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## ✨ Features
 
-## React Compiler
+- **Authentic Windows 7 Aero Glass UI**:
+  - Translucent frosted glass borders, titlebar reflection, and window controls (`—`, `☐`, `✕`).
+  - Native-feeling menu bar (`Game`, `Help`) with shortcut keys.
+  - High-gloss emerald jelly buttons with Aero specular reflections and pressed states.
+  - Bottom status bar with pocket stopwatch icon and digital timer pill on the left, remaining mine counter pill and 3D metallic spiky mine icon on the right.
+- **Classic Gameplay Mechanics**:
+  - **Safe First Click Guarantee**: First click always opens an empty safe area (3×3 opening).
+  - **Recursive Flood Fill**: Contiguous 0-mine regions cascade open instantly.
+  - **Chording**: Left-click or middle-click on an uncovered number to reveal remaining unflagged adjacent tiles once flagged count matches.
+  - **Flags & Question Marks**: Right-click cycles between Unflagged ➔ Flag ➔ Question Mark ➔ Unflagged.
+- **Difficulty Modes**:
+  - **Beginner**: 9 × 9 grid, 10 mines
+  - **Intermediate**: 16 × 16 grid, 40 mines
+  - **Advanced / Expert**: 16 × 30 grid, 99 mines (authentic Windows 7 layout)
+  - **Custom**: Configure your own rows, columns, and mine counts
+- **Dual Visual Themes**:
+  - Classic Green Jelly (Mines)
+  - Blue Garden (Flowers)
+- **Zero External Image/Audio Assets**:
+  - All icons rendered via sharp vector SVG.
+  - All sound effects (clicks, flags, explosions, chording, fanfare) synthesized natively in real-time via the Web Audio API.
+- **Offline & Persistence**:
+  - Settings and high-score statistics automatically saved in `localStorage`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## ⌨️ Shortcuts
 
-## Expanding the Oxlint configuration
+- **F2**: New Game
+- **F4**: Statistics
+- **F5**: Options
+- **F7**: Change Appearance
+- **F1**: Help
+- **Esc**: Close open dialogs
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## 🛠️ Development
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+# Install dependencies
+npm install
+
+# Run dev server
+npm run dev
+
+# Run unit tests
+npm test
+
+# Build for production
+npm run build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## 🚀 Deployment
+
+Automated deployment to GitHub Pages via GitHub Actions is preconfigured in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) on push to the `master` branch.
