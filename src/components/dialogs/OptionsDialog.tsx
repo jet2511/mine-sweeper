@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { GameSettings, Difficulty } from '../../types/minesweeper';
+import { clampCustomDimensions } from '../../utils/storage';
 
 interface OptionsDialogProps {
   settings: GameSettings;
@@ -25,18 +26,15 @@ export const OptionsDialog: React.FC<OptionsDialogProps> = ({
 
   if (!isOpen) return null;
 
+  const clampedPreview = clampCustomDimensions(customRows, customCols, customMines);
+  const maxCustomMines = Math.floor(clampedPreview.customRows * clampedPreview.customCols * 0.85);
+
   const handleSave = () => {
-    // Validate custom values
-    const safeRows = Math.max(9, Math.min(24, Number(customRows) || 9));
-    const safeCols = Math.max(9, Math.min(30, Number(customCols) || 9));
-    const maxMines = Math.floor((safeRows * safeCols) * 0.85);
-    const safeMines = Math.max(10, Math.min(maxMines, Number(customMines) || 10));
+    const dims = clampCustomDimensions(customRows, customCols, customMines);
 
     onSave({
       difficulty,
-      customRows: safeRows,
-      customCols: safeCols,
-      customMines: safeMines,
+      ...dims,
       allowQuestionMarks,
       soundEnabled,
       animationsEnabled,
@@ -122,11 +120,11 @@ export const OptionsDialog: React.FC<OptionsDialogProps> = ({
                     />
                   </div>
                   <div>
-                    <label style={{ fontSize: 11, color: '#555' }}>Mines (10-600)</label>
+                    <label style={{ fontSize: 11, color: '#555' }}>Mines (10-{maxCustomMines})</label>
                     <input
                       type="number"
                       min={10}
-                      max={600}
+                      max={maxCustomMines}
                       value={customMines}
                       onChange={(e) => setCustomMines(Number(e.target.value))}
                       style={{ width: '100%', padding: '2px 4px', boxSizing: 'border-box' }}

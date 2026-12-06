@@ -205,6 +205,13 @@ export function App() {
   // Keyboard shortcuts (F2, F4, F5, F7, F1, Esc)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveDialog(null);
+        return;
+      }
+
+      if (activeDialog !== null) return;
+
       if (e.key === 'F2') {
         e.preventDefault();
         initGame(settings.difficulty, settings);
@@ -225,14 +232,12 @@ export function App() {
       } else if (e.key === 'F1') {
         e.preventDefault();
         setActiveDialog('help');
-      } else if (e.key === 'Escape') {
-        setActiveDialog(null);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [initGame, settings]);
+  }, [activeDialog, initGame, settings]);
 
   const handleSaveSettings = (newSettings: GameSettings) => {
     saveSettings(newSettings);

@@ -188,4 +188,48 @@ describe('Minesweeper Core Engine', () => {
     expect(result.newBoard[0][0].isExploded).toBe(true);
     expect(result.newBoard[0][1].isWrongFlag).toBe(true);
   });
+
+  it('keeps only the clicked cell safe when dense board cannot keep 3x3 safe', () => {
+    const empty = createEmptyBoard(3, 3);
+    const populated = populateMines(empty, 3, 3, 8, 1, 1);
+
+    let mines = 0;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        if (populated[r][c].isMine) mines++;
+      }
+    }
+    expect(mines).toBe(8);
+    expect(populated[1][1].isMine).toBe(false);
+  });
+
+  it('skips question mark state when allowQuestion is false', () => {
+    const board = createEmptyBoard(2, 2);
+    const flagged = toggleCellFlag(board, 0, 0, false);
+    expect(flagged[0][0].isFlagged).toBe(true);
+    expect(flagged[0][0].isQuestion).toBe(false);
+
+    const unflagged = toggleCellFlag(flagged, 0, 0, false);
+    expect(unflagged[0][0].isFlagged).toBe(false);
+    expect(unflagged[0][0].isQuestion).toBe(false);
+  });
+
+  it('does not chord when flag count does not match neighborMines and wins when chording finishes board', () => {
+    const board = createEmptyBoard(2, 2);
+    board[0][0].isMine = true;
+    board[0][1].neighborMines = 1;
+    board[1][0].neighborMines = 1;
+    board[1][1].neighborMines = 1;
+    board[1][1].isRevealed = true;
+
+    const noChord = chordCell(board, 1, 1);
+    expect(noChord.revealedCount).toBe(0);
+
+    board[0][0].isFlagged = true;
+    const wonChord = chordCell(board, 1, 1);
+    expect(wonChord.gameWon).toBe(true);
+    expect(wonChord.gameOver).toBe(true);
+    expect(wonChord.newBoard[0][1].isRevealed).toBe(true);
+    expect(wonChord.newBoard[1][0].isRevealed).toBe(true);
+  });
 });

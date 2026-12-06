@@ -52,7 +52,7 @@ export const AeroWindow: React.FC<AeroWindowProps> = ({
             <span className="titlebar-title">Minesweeper (Minimized)</span>
           </div>
           <div className="titlebar-controls">
-            <button className="win-btn" title="Restore">☐</button>
+            <button type="button" className="win-btn" title="Restore">☐</button>
           </div>
         </div>
       </div>
@@ -85,13 +85,14 @@ export const AeroWindow: React.FC<AeroWindowProps> = ({
           <span className="titlebar-title">Minesweeper</span>
         </div>
         <div className="titlebar-controls">
-          <button className="win-btn" onClick={toggleMinimize} title="Minimize">
+          <button type="button" className="win-btn" onClick={toggleMinimize} title="Minimize">
             —
           </button>
-          <button className="win-btn" onClick={toggleMaximize} title={isMaximized ? 'Restore' : 'Maximize'}>
+          <button type="button" className="win-btn" onClick={toggleMaximize} title={isMaximized ? 'Restore' : 'Maximize'}>
             {isMaximized ? '❐' : '☐'}
           </button>
           <button
+            type="button"
             className="win-btn close"
             onClick={() => {
               if (window.confirm('Do you want to close Minesweeper?')) {

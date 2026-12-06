@@ -29,16 +29,58 @@ export const DEFAULT_STATS: GameStatistics = {
   custom: { ...DEFAULT_DIFF_STATS },
 };
 
+const VALID_DIFFICULTIES: readonly Difficulty[] = ['beginner', 'intermediate', 'expert', 'custom'];
+const VALID_THEMES: readonly GameSettings['theme'][] = ['green-mine', 'blue-flower'];
+
+export function clampCustomDimensions(rows: number, cols: number, mines: number) {
+  const safeRows = Math.max(9, Math.min(24, Number(rows) || 9));
+  const safeCols = Math.max(9, Math.min(30, Number(cols) || 9));
+  const maxMines = Math.floor(safeRows * safeCols * 0.85);
+  const safeMines = Math.max(10, Math.min(maxMines, Number(mines) || 10));
+  return { customRows: safeRows, customCols: safeCols, customMines: safeMines };
+}
+
 export function loadSettings(): GameSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (raw) {
-      return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const difficulty: Difficulty = VALID_DIFFICULTIES.includes(parsed.difficulty)
+          ? parsed.difficulty
+          : DEFAULT_SETTINGS.difficulty;
+        const theme = VALID_THEMES.includes(parsed.theme)
+          ? parsed.theme
+          : DEFAULT_SETTINGS.theme;
+        const dims = clampCustomDimensions(
+          typeof parsed.customRows === 'number' ? parsed.customRows : DEFAULT_SETTINGS.customRows,
+          typeof parsed.customCols === 'number' ? parsed.customCols : DEFAULT_SETTINGS.customCols,
+          typeof parsed.customMines === 'number' ? parsed.customMines : DEFAULT_SETTINGS.customMines
+        );
+
+        return {
+          difficulty,
+          ...dims,
+          allowQuestionMarks:
+            typeof parsed.allowQuestionMarks === 'boolean'
+              ? parsed.allowQuestionMarks
+              : DEFAULT_SETTINGS.allowQuestionMarks,
+          soundEnabled:
+            typeof parsed.soundEnabled === 'boolean'
+              ? parsed.soundEnabled
+              : DEFAULT_SETTINGS.soundEnabled,
+          animationsEnabled:
+            typeof parsed.animationsEnabled === 'boolean'
+              ? parsed.animationsEnabled
+              : DEFAULT_SETTINGS.animationsEnabled,
+          theme,
+        };
+      }
     }
   } catch (e) {
     console.warn('Failed to load settings from localStorage', e);
   }
-  return DEFAULT_SETTINGS;
+  return { ...DEFAULT_SETTINGS };
 }
 
 export function saveSettings(settings: GameSettings): void {

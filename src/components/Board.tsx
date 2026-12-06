@@ -24,12 +24,15 @@ export const Board: React.FC<BoardProps> = ({
   const [pressedCoords, setPressedCoords] = useState<Set<string>>(new Set());
   const chordButtonsRef = useRef<boolean>(false);
   const suppressNextClickRef = useRef<boolean>(false);
+  const suppressNextContextMenuRef = useRef<boolean>(false);
 
   const handleMouseDown = useCallback((e: React.MouseEvent, row: number, col: number) => {
     const isBothButtons = e.buttons === 3;
     const isMiddleButton = e.button === 1;
     if (isBothButtons) {
       chordButtonsRef.current = true;
+      suppressNextClickRef.current = true;
+      suppressNextContextMenuRef.current = true;
     }
 
     if (isMiddleButton || isBothButtons) {
@@ -46,9 +49,6 @@ export const Board: React.FC<BoardProps> = ({
 
   const handleMouseUp = useCallback((e: React.MouseEvent, row: number, col: number) => {
     if (e.button === 1 || chordButtonsRef.current) {
-      if (chordButtonsRef.current && e.button === 0) {
-        suppressNextClickRef.current = true;
-      }
       chordButtonsRef.current = false;
       onCellChord(row, col);
     }
@@ -70,6 +70,10 @@ export const Board: React.FC<BoardProps> = ({
 
   const handleRightClick = useCallback((e: React.MouseEvent, row: number, col: number) => {
     e.preventDefault();
+    if (suppressNextContextMenuRef.current) {
+      suppressNextContextMenuRef.current = false;
+      return;
+    }
     onCellRightClick(row, col);
   }, [onCellRightClick]);
 

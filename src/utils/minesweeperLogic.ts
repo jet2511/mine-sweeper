@@ -150,6 +150,7 @@ export function revealCell(
   // Flood fill reveal for safe cells
   const queue: [number, number][] = [[startRow, startCol]];
   target.isRevealed = true;
+  target.isQuestion = false;
   let revealedCount = 1;
 
   let head = 0;
@@ -163,6 +164,7 @@ export function revealCell(
         const neighbor = board[nr][nc];
         if (!neighbor.isRevealed && !neighbor.isFlagged && !neighbor.isMine) {
           neighbor.isRevealed = true;
+          neighbor.isQuestion = false;
           revealedCount++;
           if (neighbor.neighborMines === 0) {
             queue.push([nr, nc]);
