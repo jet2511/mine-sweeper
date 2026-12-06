@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import type { CellState, GameTheme } from '../types/minesweeper';
 import { Cell } from './Cell';
 import { getAdjacentCoords } from '../utils/minesweeperLogic';
@@ -21,16 +21,21 @@ export const Board: React.FC<BoardProps> = ({
   const rows = board.length;
   const cols = board[0]?.length || 0;
 
-  // Track pressed cells for chording visual effect
   const [pressedCoords, setPressedCoords] = useState<Set<string>>(new Set());
-  const [activeMouseButtons, setActiveMouseButtons] = useState<number>(0);
+  const chordButtonsRef = useRef<boolean>(false);
+  const suppressNextClickRef = useRef<boolean>(false);
+  const suppressNextContextMenuRef = useRef<boolean>(false);
 
-  const handleMouseDown = (e: React.MouseEvent, row: number, col: number) => {
-    setActiveMouseButtons(e.buttons);
-    const cell = board[row][col];
+  const handleMouseDown = useCallback((e: React.MouseEvent, row: number, col: number) => {
+    const isBothButtons = e.buttons === 3;
+    const isMiddleButton = e.button === 1;
+    if (isBothButtons) {
+      chordButtonsRef.current = true;
+      suppressNextClickRef.current = true;
+      suppressNextContextMenuRef.current = true;
+    }
 
-    // Middle click or Left+Right click or Left click on revealed cell
-    if (e.button === 1 || (e.buttons === 3) || (cell.isRevealed && cell.neighborMines > 0 && e.button === 0)) {
+    if (isMiddleButton || isBothButtons) {
       const adjacent = getAdjacentCoords(row, col, rows, cols);
       const newPressed = new Set<string>();
       for (const [ar, ac] of adjacent) {
@@ -40,28 +45,37 @@ export const Board: React.FC<BoardProps> = ({
       }
       setPressedCoords(newPressed);
     }
-  };
+  }, [board, cols, rows]);
 
-  const handleMouseUp = (e: React.MouseEvent, row: number, col: number) => {
-    const cell = board[row][col];
-
-    // If middle click or chorded
-    if (e.button === 1 || activeMouseButtons === 3 || (cell.isRevealed && cell.neighborMines > 0 && e.button === 0)) {
+  const handleMouseUp = useCallback((e: React.MouseEvent, row: number, col: number) => {
+    if (e.button === 1 || chordButtonsRef.current) {
+      chordButtonsRef.current = false;
       onCellChord(row, col);
     }
 
     setPressedCoords(new Set());
-    setActiveMouseButtons(0);
-  };
+  }, [onCellChord]);
 
-  const handleMouseEnter = (_row: number, _col: number) => {
-    // If dragging with mouse down
-  };
+  const handleLeftClick = useCallback((row: number, col: number) => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      return;
+    }
+    onCellClick(row, col);
+  }, [onCellClick]);
 
-  const handleRightClick = (e: React.MouseEvent, row: number, col: number) => {
+  const handleDoubleClick = useCallback((row: number, col: number) => {
+    onCellChord(row, col);
+  }, [onCellChord]);
+
+  const handleRightClick = useCallback((e: React.MouseEvent, row: number, col: number) => {
     e.preventDefault();
+    if (suppressNextContextMenuRef.current) {
+      suppressNextContextMenuRef.current = false;
+      return;
+    }
     onCellRightClick(row, col);
-  };
+  }, [onCellRightClick]);
 
   return (
     <div className={`board-bezel theme-${theme}`}>
@@ -71,7 +85,12 @@ export const Board: React.FC<BoardProps> = ({
           gridTemplateColumns: `repeat(${cols}, var(--cell-size))`,
           gridTemplateRows: `repeat(${rows}, var(--cell-size))`,
         }}
-        onMouseLeave={() => setPressedCoords(new Set())}
+        onMouseLeave={() => {
+          chordButtonsRef.current = false;
+          suppressNextClickRef.current = false;
+          suppressNextContextMenuRef.current = false;
+          setPressedCoords(new Set());
+        }}
       >
         {board.map((rowArr, r) =>
           rowArr.map((cell, c) => (
@@ -80,11 +99,11 @@ export const Board: React.FC<BoardProps> = ({
               cell={cell}
               theme={theme}
               isPressed={pressedCoords.has(`${r},${c}`)}
-              onLeftClick={(row, col) => onCellClick(row, col)}
+              onLeftClick={handleLeftClick}
               onRightClick={handleRightClick}
               onMouseDown={handleMouseDown}
               onMouseUp={handleMouseUp}
-              onMouseEnter={handleMouseEnter}
+              onDoubleClick={handleDoubleClick}
             />
           ))
         )}

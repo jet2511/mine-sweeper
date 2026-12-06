@@ -61,6 +61,7 @@ export function App() {
   >(null);
 
   const timerRef = useRef<number | null>(null);
+  const gameOverTimerRef = useRef<number | null>(null);
 
   // Sync sound setting
   useEffect(() => {
@@ -72,6 +73,10 @@ export function App() {
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
+    }
+    if (gameOverTimerRef.current) {
+      clearTimeout(gameOverTimerRef.current);
+      gameOverTimerRef.current = null;
     }
     const dim = getDimensions(diff, cfg);
     setBoard(createEmptyBoard(dim.rows, dim.cols));
@@ -119,13 +124,25 @@ export function App() {
       setStats(updated);
     }
 
-    setTimeout(() => {
+    if (gameOverTimerRef.current) {
+      clearTimeout(gameOverTimerRef.current);
+    }
+    gameOverTimerRef.current = window.setTimeout(() => {
       setActiveDialog('gameover');
+      gameOverTimerRef.current = null;
     }, 600);
   }, [settings.difficulty, settings.animationsEnabled, timeSeconds, setActiveDialog]);
 
+  useEffect(() => {
+    return () => {
+      if (gameOverTimerRef.current) {
+        clearTimeout(gameOverTimerRef.current);
+      }
+    };
+  }, []);
+
   // Left click: Reveal
-  const handleCellClick = (r: number, c: number) => {
+  const handleCellClick = useCallback((r: number, c: number) => {
     if (status === 'won' || status === 'lost') return;
 
     let currentBoard = board;
@@ -149,10 +166,10 @@ export function App() {
       soundEngine.playClick();
       setBoard(result.newBoard);
     }
-  };
+  }, [board, cols, handleGameEnd, mines, rows, status]);
 
   // Right click: Flag / Question
-  const handleCellRightClick = (r: number, c: number) => {
+  const handleCellRightClick = useCallback((r: number, c: number) => {
     if (status === 'won' || status === 'lost') return;
 
     const cell = board[r][c];
@@ -166,10 +183,10 @@ export function App() {
 
     const newBoard = toggleCellFlag(board, r, c, settings.allowQuestionMarks);
     setBoard(newBoard);
-  };
+  }, [board, settings.allowQuestionMarks, status]);
 
-  // Chord: Middle Click or Double Click on revealed number
-  const handleCellChord = (r: number, c: number) => {
+  // Chord: Middle Click, Left+Right Click, or Double Click on revealed number
+  const handleCellChord = useCallback((r: number, c: number) => {
     if (status !== 'playing') return;
 
     const result = chordCell(board, r, c);
@@ -183,11 +200,18 @@ export function App() {
         setBoard(result.newBoard);
       }
     }
-  };
+  }, [board, handleGameEnd, status]);
 
   // Keyboard shortcuts (F2, F4, F5, F7, F1, Esc)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveDialog(null);
+        return;
+      }
+
+      if (activeDialog !== null) return;
+
       if (e.key === 'F2') {
         e.preventDefault();
         initGame(settings.difficulty, settings);
@@ -208,14 +232,12 @@ export function App() {
       } else if (e.key === 'F1') {
         e.preventDefault();
         setActiveDialog('help');
-      } else if (e.key === 'Escape') {
-        setActiveDialog(null);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [initGame, settings]);
+  }, [activeDialog, initGame, settings]);
 
   const handleSaveSettings = (newSettings: GameSettings) => {
     saveSettings(newSettings);
@@ -265,19 +287,24 @@ export function App() {
       </AeroWindow>
 
       {/* Modals & Dialogs */}
-      <OptionsDialog
-        settings={settings}
-        isOpen={activeDialog === 'options'}
-        onClose={() => setActiveDialog(null)}
-        onSave={handleSaveSettings}
-      />
+      {activeDialog === 'options' && (
+        <OptionsDialog
+          settings={settings}
+          isOpen={true}
+          onClose={() => setActiveDialog(null)}
+          onSave={handleSaveSettings}
+        />
+      )}
 
-      <StatsDialog
-        stats={stats}
-        isOpen={activeDialog === 'stats'}
-        onClose={() => setActiveDialog(null)}
-        onReset={handleResetStats}
-      />
+      {activeDialog === 'stats' && (
+        <StatsDialog
+          stats={stats}
+          currentDifficulty={settings.difficulty}
+          isOpen={true}
+          onClose={() => setActiveDialog(null)}
+          onReset={handleResetStats}
+        />
+      )}
 
       <HelpDialog
         isOpen={activeDialog === 'help'}
@@ -290,6 +317,7 @@ export function App() {
       />
 
       <GameOverModal
+        isOpen={activeDialog === 'gameover'}
         status={status}
         timeSeconds={timeSeconds}
         onPlayAgain={() => initGame(settings.difficulty, settings)}

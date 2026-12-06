@@ -3,6 +3,7 @@ import type { GameStatus } from '../../types/minesweeper';
 import { MineIcon } from '../icons/Icons';
 
 interface GameOverModalProps {
+  isOpen: boolean;
   status: GameStatus;
   timeSeconds: number;
   onPlayAgain: () => void;
@@ -10,12 +11,13 @@ interface GameOverModalProps {
 }
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({
+  isOpen,
   status,
   timeSeconds,
   onPlayAgain,
   onClose,
 }) => {
-  if (status !== 'won' && status !== 'lost') return null;
+  if (!isOpen || (status !== 'won' && status !== 'lost')) return null;
 
   const isWon = status === 'won';
 
