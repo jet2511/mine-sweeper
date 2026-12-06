@@ -33,10 +33,10 @@ const VALID_DIFFICULTIES: readonly Difficulty[] = ['beginner', 'intermediate', '
 const VALID_THEMES: readonly GameSettings['theme'][] = ['green-mine', 'blue-flower'];
 
 export function clampCustomDimensions(rows: number, cols: number, mines: number) {
-  const safeRows = Math.max(9, Math.min(24, Number(rows) || 9));
-  const safeCols = Math.max(9, Math.min(30, Number(cols) || 9));
+  const safeRows = Math.max(9, Math.min(24, Math.trunc(Number(rows)) || 9));
+  const safeCols = Math.max(9, Math.min(30, Math.trunc(Number(cols)) || 9));
   const maxMines = Math.floor(safeRows * safeCols * 0.85);
-  const safeMines = Math.max(10, Math.min(maxMines, Number(mines) || 10));
+  const safeMines = Math.max(10, Math.min(maxMines, Math.trunc(Number(mines)) || 10));
   return { customRows: safeRows, customCols: safeCols, customMines: safeMines };
 }
 

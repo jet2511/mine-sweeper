@@ -87,6 +87,8 @@ export const Board: React.FC<BoardProps> = ({
         }}
         onMouseLeave={() => {
           chordButtonsRef.current = false;
+          suppressNextClickRef.current = false;
+          suppressNextContextMenuRef.current = false;
           setPressedCoords(new Set());
         }}
       >
