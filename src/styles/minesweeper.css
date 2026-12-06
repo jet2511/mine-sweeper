@@ -39,7 +39,6 @@ body {
   align-items: center;
   justify-content: center;
   width: 100%;
-  perspective: 1200px;
 }
 
 /* Aero Glass Window */
@@ -58,9 +57,7 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transform-style: preserve-3d;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+  transition: opacity 0.15s ease;
 }
 
 .aero-window.window-shake {
@@ -301,8 +298,14 @@ body {
   animation: cellReveal3D 0.24s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
 }
 
-.board-won .cell-tile.revealed {
-  animation: winShimmer 0.65s ease var(--win-delay, 0ms) 1;
+.board-won .cell-tile.revealed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  animation: winShimmer 0.45s ease var(--win-delay, 0ms) 1;
 }
 
 .flag-drop, .question-drop {
@@ -540,7 +543,7 @@ body {
 }
 
 @keyframes windowShake {
-  0%, 100% { transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translate3d(0, 0, 0); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
   15% { transform: translate3d(-5px, 2px, 0); }
   30% { transform: translate3d(5px, -2px, 0); }
   45% { transform: translate3d(-4px, -1px, 0); }
@@ -561,31 +564,27 @@ body {
 
 @keyframes winShimmer {
   0%, 100% {
-    filter: brightness(1);
+    opacity: 0;
   }
   50% {
-    filter: brightness(1.22);
-    box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.85);
+    opacity: 1;
   }
 }
 
 .no-animations *,
+.no-animations *::before,
+.no-animations *::after,
 .no-animations .aero-window {
   animation: none !important;
   transition: none !important;
 }
 
-.no-animations .aero-window {
-  transform: none !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .desktop-container *,
+  .desktop-container *::before,
+  .desktop-container *::after,
   .aero-window {
     animation: none !important;
     transition: none !important;
-  }
-  .aero-window {
-    transform: none !important;
   }
 }

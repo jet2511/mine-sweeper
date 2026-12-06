@@ -79,7 +79,7 @@ export const Cell: React.FC<CellProps> = React.memo(({
 
   const tileStyle = {
     '--reveal-delay': `${cell.revealDelayMs ?? 0}ms`,
-    '--win-delay': `${(row + col) * 18}ms`,
+    '--win-delay': `${(row + col) * 10}ms`,
   } as React.CSSProperties;
 
   return (

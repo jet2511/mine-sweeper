@@ -256,4 +256,22 @@ describe('Minesweeper Core Engine', () => {
     expect(res.newBoard[0][0].revealDelayMs).toBe(0);
     expect(res.newBoard[4][4].revealDelayMs).toBeGreaterThan(0);
   });
+
+  it('computes revealDelayMs when chordCell triggers a flood-fill', () => {
+    const board = createEmptyBoard(4, 4);
+    board[0][0].isMine = true;
+    board[0][0].isFlagged = true;
+    board[0][1].neighborMines = 1;
+    board[1][0].neighborMines = 1;
+    board[1][1].neighborMines = 1;
+    board[1][1].isRevealed = true;
+
+    const res = chordCell(board, 1, 1);
+    expect(res.hitMine).toBe(false);
+    expect(res.newBoard[0][1].isRevealed).toBe(true);
+    expect(res.newBoard[0][1].revealDelayMs).toBe(0);
+    expect(res.newBoard[2][2].isRevealed).toBe(true);
+    expect(res.newBoard[2][2].revealDelayMs).toBeGreaterThan(0);
+    expect(res.newBoard[3][3].revealDelayMs!).toBeGreaterThan(res.newBoard[2][2].revealDelayMs!);
+  });
 });
