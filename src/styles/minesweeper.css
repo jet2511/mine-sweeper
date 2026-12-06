@@ -39,6 +39,7 @@ body {
   align-items: center;
   justify-content: center;
   width: 100%;
+  perspective: 1200px;
 }
 
 /* Aero Glass Window */
@@ -51,13 +52,19 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: 
     0 0 0 1px rgba(30, 50, 75, 0.4),
-    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 18px 45px rgba(0, 0, 0, 0.65),
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 0 12px rgba(255, 255, 255, 0.4);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+}
+
+.aero-window.window-shake {
+  animation: windowShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
 /* Titlebar */
@@ -240,10 +247,10 @@ body {
   background: linear-gradient(180deg, #74d263 0%, #54b340 48%, #369622 52%, #45ad30 100%);
   border: 1px solid #1f4f13;
   box-shadow: 
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
-    0 1px 1px rgba(0, 0, 0, 0.2);
-  transition: filter 0.08s ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.25),
+    0 2px 2px rgba(0, 0, 0, 0.28);
+  transition: transform 0.1s cubic-bezier(0.22, 1, 0.36, 1), filter 0.08s ease, box-shadow 0.1s ease;
 }
 
 /* Aero Jelly Gel Reflection Arc */
@@ -270,8 +277,9 @@ body {
 /* Pressed State */
 .cell-tile.unrevealed:active, .cell-tile.pressed {
   background: linear-gradient(180deg, #369622 0%, #287317 60%, #369a21 100%);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
-  filter: brightness(0.9);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55);
+  transform: translateY(1px) scale(0.95);
+  filter: brightness(0.92);
 }
 
 /* Blue-Flower Theme */
@@ -290,6 +298,18 @@ body {
   border-radius: 1px;
   box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.12);
   cursor: default;
+  animation: cellReveal3D 0.24s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+}
+
+.board-won .cell-tile.revealed {
+  animation: winShimmer 0.65s ease var(--win-delay, 0ms) 1;
+}
+
+.flag-drop, .question-drop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: flagDropBounce 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 /* Revealed Numbers Colors */
@@ -308,6 +328,17 @@ body {
   border-color: #800000 !important;
   box-shadow: 0 0 10px rgba(255, 59, 48, 0.8), inset 0 0 6px #ffebee !important;
   animation: pulseMine 0.8s ease infinite alternate;
+  z-index: 2;
+}
+
+.cell-tile.exploded::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 90, 50, 0.85);
+  pointer-events: none;
+  animation: shockwavePulse 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes pulseMine {
@@ -479,5 +510,82 @@ body {
 @media (max-width: 650px) {
   :root {
     --cell-size: 18px;
+  }
+}
+
+@keyframes cellReveal3D {
+  0% {
+    opacity: 0.45;
+    transform: rotateX(-24deg) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes flagDropBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(1.25);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(1px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes windowShake {
+  0%, 100% { transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translate3d(0, 0, 0); }
+  15% { transform: translate3d(-5px, 2px, 0); }
+  30% { transform: translate3d(5px, -2px, 0); }
+  45% { transform: translate3d(-4px, -1px, 0); }
+  60% { transform: translate3d(4px, 1px, 0); }
+  75% { transform: translate3d(-2px, 0, 0); }
+}
+
+@keyframes shockwavePulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes winShimmer {
+  0%, 100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.22);
+    box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.85);
+  }
+}
+
+.no-animations *,
+.no-animations .aero-window {
+  animation: none !important;
+  transition: none !important;
+}
+
+.no-animations .aero-window {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-container *,
+  .aero-window {
+    animation: none !important;
+    transition: none !important;
+  }
+  .aero-window {
+    transform: none !important;
   }
 }

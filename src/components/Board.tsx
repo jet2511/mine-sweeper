@@ -1,11 +1,12 @@
 import React, { useState, useRef, useCallback } from 'react';
-import type { CellState, GameTheme } from '../types/minesweeper';
+import type { CellState, GameTheme, GameStatus } from '../types/minesweeper';
 import { Cell } from './Cell';
 import { getAdjacentCoords } from '../utils/minesweeperLogic';
 
 interface BoardProps {
   board: CellState[][];
   theme: GameTheme;
+  gameStatus?: GameStatus;
   onCellClick: (row: number, col: number) => void;
   onCellRightClick: (row: number, col: number) => void;
   onCellChord: (row: number, col: number) => void;
@@ -14,6 +15,7 @@ interface BoardProps {
 export const Board: React.FC<BoardProps> = ({
   board,
   theme,
+  gameStatus,
   onCellClick,
   onCellRightClick,
   onCellChord,
@@ -78,7 +80,7 @@ export const Board: React.FC<BoardProps> = ({
   }, [onCellRightClick]);
 
   return (
-    <div className={`board-bezel theme-${theme}`}>
+    <div className={`board-bezel theme-${theme} ${gameStatus === 'won' ? 'board-won' : ''}`}>
       <div
         className="board-grid"
         style={{

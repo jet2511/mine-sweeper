@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { MineIcon } from './icons/Icons';
 import { MenuBar } from './MenuBar';
+import type { GameStatus } from '../types/minesweeper';
 
 interface AeroWindowProps {
   children: React.ReactNode;
+  animationsEnabled: boolean;
+  isModalOpen: boolean;
+  gameStatus: GameStatus;
   onNewGame: () => void;
   onOpenOptions: () => void;
   onOpenStats: () => void;
@@ -14,6 +18,9 @@ interface AeroWindowProps {
 
 export const AeroWindow: React.FC<AeroWindowProps> = ({
   children,
+  animationsEnabled,
+  isModalOpen,
+  gameStatus,
   onNewGame,
   onOpenOptions,
   onOpenStats,
@@ -23,6 +30,34 @@ export const AeroWindow: React.FC<AeroWindowProps> = ({
 }) => {
   const [isMaximized, setIsMaximized] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const windowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = windowRef.current;
+    if (!el) return;
+    if (!animationsEnabled || isMaximized || isMinimized || isModalOpen) {
+      el.style.setProperty('--tilt-x', '0deg');
+      el.style.setProperty('--tilt-y', '0deg');
+    }
+  }, [animationsEnabled, isMaximized, isMinimized, isModalOpen]);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!animationsEnabled || isMaximized || isMinimized || isModalOpen) return;
+    const el = windowRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.setProperty('--tilt-x', `${(-ny * 4).toFixed(2)}deg`);
+    el.style.setProperty('--tilt-y', `${(nx * 4).toFixed(2)}deg`);
+  };
+
+  const handleMouseLeave = () => {
+    const el = windowRef.current;
+    if (!el) return;
+    el.style.setProperty('--tilt-x', '0deg');
+    el.style.setProperty('--tilt-y', '0deg');
+  };
 
   const toggleMaximize = () => {
     setIsMaximized(!isMaximized);
@@ -61,7 +96,10 @@ export const AeroWindow: React.FC<AeroWindowProps> = ({
 
   return (
     <div
-      className={`aero-window ${isMaximized ? 'maximized' : ''}`}
+      ref={windowRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className={`aero-window ${isMaximized ? 'maximized' : ''} ${gameStatus === 'lost' && animationsEnabled ? 'window-shake' : ''}`}
       style={
         isMaximized
           ? {

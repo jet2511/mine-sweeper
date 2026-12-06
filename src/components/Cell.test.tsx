@@ -46,4 +46,27 @@ describe('Cell', () => {
     expect(html).toContain('wrong-flag');
     expect(html).toContain('#38bdf8');
   });
+
+  it('applies --reveal-delay style when revealed cell has revealDelayMs', () => {
+    const revealedCell: CellState = {
+      ...baseCell,
+      isFlagged: false,
+      isWrongFlag: false,
+      isRevealed: true,
+      neighborMines: 2,
+      revealDelayMs: 84,
+    };
+    const html = renderToStaticMarkup(
+      <Cell
+        cell={revealedCell}
+        theme="green-mine"
+        onLeftClick={() => {}}
+        onRightClick={() => {}}
+        onMouseDown={() => {}}
+        onMouseUp={() => {}}
+      />
+    );
+
+    expect(html).toContain('--reveal-delay:84ms');
+  });
 });

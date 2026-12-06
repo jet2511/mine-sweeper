@@ -262,8 +262,11 @@ export function App() {
   const remainingMines = countRemainingMines(board, mines);
 
   return (
-    <div className="desktop-container">
+    <div className={`desktop-container ${settings.animationsEnabled ? '' : 'no-animations'}`}>
       <AeroWindow
+        animationsEnabled={settings.animationsEnabled}
+        isModalOpen={activeDialog !== null}
+        gameStatus={status}
         onNewGame={() => initGame(settings.difficulty, settings)}
         onOpenOptions={() => setActiveDialog('options')}
         onOpenStats={() => setActiveDialog('stats')}
@@ -274,6 +277,7 @@ export function App() {
         <Board
           board={board}
           theme={settings.theme}
+          gameStatus={status}
           onCellClick={handleCellClick}
           onCellRightClick={handleCellRightClick}
           onCellChord={handleCellChord}
