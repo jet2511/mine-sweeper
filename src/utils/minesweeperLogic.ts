@@ -128,6 +128,7 @@ export function revealCell(
   if (target.isMine) {
     target.isRevealed = true;
     target.isExploded = true;
+    target.revealDelayMs = 0;
 
     // Reveal all mines and mark wrong flags
     for (let r = 0; r < rows; r++) {
@@ -137,6 +138,9 @@ export function revealCell(
           if (!cell.isFlagged) {
             cell.isRevealed = true;
             cell.isQuestion = false;
+            if (!(r === startRow && c === startCol)) {
+              cell.revealDelayMs = Math.min(650, Math.round(Math.hypot(r - startRow, c - startCol) * 45));
+            }
           }
         } else if (cell.isFlagged) {
           cell.isWrongFlag = true;
@@ -151,6 +155,7 @@ export function revealCell(
   const queue: [number, number][] = [[startRow, startCol]];
   target.isRevealed = true;
   target.isQuestion = false;
+  target.revealDelayMs = 0;
   let revealedCount = 1;
 
   let head = 0;
@@ -165,6 +170,7 @@ export function revealCell(
         if (!neighbor.isRevealed && !neighbor.isFlagged && !neighbor.isMine) {
           neighbor.isRevealed = true;
           neighbor.isQuestion = false;
+          neighbor.revealDelayMs = Math.min(420, Math.round(Math.hypot(nr - startRow, nc - startCol) * 28));
           revealedCount++;
           if (neighbor.neighborMines === 0) {
             queue.push([nr, nc]);

@@ -12,6 +12,7 @@ export type CellState = {
   isExploded?: boolean;
   isWrongFlag?: boolean;
   neighborMines: number;
+  revealDelayMs?: number;
 };
 
 export interface DifficultyConfig {

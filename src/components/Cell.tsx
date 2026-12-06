@@ -55,12 +55,12 @@ export const Cell: React.FC<CellProps> = React.memo(({
           </div>
         );
       }
-      return icon;
+      return <span className="flag-drop">{icon}</span>;
     }
 
     // If question mark
     if (isQuestion && !isRevealed) {
-      return <span className="cell-question">?</span>;
+      return <span className="cell-question question-drop">?</span>;
     }
 
     // If revealed
@@ -77,9 +77,15 @@ export const Cell: React.FC<CellProps> = React.memo(({
     return null;
   };
 
+  const tileStyle = {
+    '--reveal-delay': `${cell.revealDelayMs ?? 0}ms`,
+    '--win-delay': `${(row + col) * 10}ms`,
+  } as React.CSSProperties;
+
   return (
     <div
       className={getClassName()}
+      style={tileStyle}
       onClick={() => onLeftClick(row, col)}
       onContextMenu={(e) => onRightClick(e, row, col)}
       onMouseDown={(e) => onMouseDown(e, row, col)}

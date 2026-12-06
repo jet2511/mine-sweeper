@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { MineIcon } from './icons/Icons';
 import { MenuBar } from './MenuBar';
+import type { GameStatus } from '../types/minesweeper';
 
 interface AeroWindowProps {
   children: React.ReactNode;
+  animationsEnabled: boolean;
+  gameStatus: GameStatus;
   onNewGame: () => void;
   onOpenOptions: () => void;
   onOpenStats: () => void;
@@ -14,6 +17,8 @@ interface AeroWindowProps {
 
 export const AeroWindow: React.FC<AeroWindowProps> = ({
   children,
+  animationsEnabled,
+  gameStatus,
   onNewGame,
   onOpenOptions,
   onOpenStats,
@@ -23,6 +28,13 @@ export const AeroWindow: React.FC<AeroWindowProps> = ({
 }) => {
   const [isMaximized, setIsMaximized] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
+  const [prevGameStatus, setPrevGameStatus] = useState<GameStatus>(gameStatus);
+  const [isShaking, setIsShaking] = useState(false);
+
+  if (gameStatus !== prevGameStatus) {
+    setPrevGameStatus(gameStatus);
+    setIsShaking(gameStatus === 'lost' && animationsEnabled);
+  }
 
   const toggleMaximize = () => {
     setIsMaximized(!isMaximized);
@@ -61,7 +73,12 @@ export const AeroWindow: React.FC<AeroWindowProps> = ({
 
   return (
     <div
-      className={`aero-window ${isMaximized ? 'maximized' : ''}`}
+      className={`aero-window ${isMaximized ? 'maximized' : ''} ${isShaking ? 'window-shake' : ''}`}
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget && e.animationName === 'windowShake') {
+          setIsShaking(false);
+        }
+      }}
       style={
         isMaximized
           ? {

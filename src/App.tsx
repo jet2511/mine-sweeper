@@ -109,7 +109,11 @@ export function App() {
 
     if (newStatus === 'won') {
       soundEngine.playWin();
-      if (settings.animationsEnabled) {
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (settings.animationsEnabled && !prefersReducedMotion) {
         confetti({
           particleCount: 120,
           spread: 70,
@@ -202,6 +206,15 @@ export function App() {
     }
   }, [board, handleGameEnd, status]);
 
+  const toggleTheme = useCallback(() => {
+    setSettings((prev) => {
+      const nextTheme: GameTheme = prev.theme === 'green-mine' ? 'blue-flower' : 'green-mine';
+      const updated: GameSettings = { ...prev, theme: nextTheme };
+      saveSettings(updated);
+      return updated;
+    });
+  }, []);
+
   // Keyboard shortcuts (F2, F4, F5, F7, F1, Esc)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -223,12 +236,7 @@ export function App() {
         setActiveDialog('options');
       } else if (e.key === 'F7') {
         e.preventDefault();
-        setSettings((prev) => {
-          const nextTheme: GameTheme = prev.theme === 'green-mine' ? 'blue-flower' : 'green-mine';
-          const updated: GameSettings = { ...prev, theme: nextTheme };
-          saveSettings(updated);
-          return updated;
-        });
+        toggleTheme();
       } else if (e.key === 'F1') {
         e.preventDefault();
         setActiveDialog('help');
@@ -237,7 +245,7 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeDialog, initGame, settings]);
+  }, [activeDialog, initGame, settings, toggleTheme]);
 
   const handleSaveSettings = (newSettings: GameSettings) => {
     saveSettings(newSettings);
@@ -250,20 +258,13 @@ export function App() {
     setStats(updated);
   };
 
-  const toggleTheme = () => {
-    setSettings((prev) => {
-      const nextTheme: GameTheme = prev.theme === 'green-mine' ? 'blue-flower' : 'green-mine';
-      const updated: GameSettings = { ...prev, theme: nextTheme };
-      saveSettings(updated);
-      return updated;
-    });
-  };
-
   const remainingMines = countRemainingMines(board, mines);
 
   return (
-    <div className="desktop-container">
+    <div className={`desktop-container ${settings.animationsEnabled ? '' : 'no-animations'}`}>
       <AeroWindow
+        animationsEnabled={settings.animationsEnabled}
+        gameStatus={status}
         onNewGame={() => initGame(settings.difficulty, settings)}
         onOpenOptions={() => setActiveDialog('options')}
         onOpenStats={() => setActiveDialog('stats')}
@@ -274,6 +275,7 @@ export function App() {
         <Board
           board={board}
           theme={settings.theme}
+          gameStatus={status}
           onCellClick={handleCellClick}
           onCellRightClick={handleCellRightClick}
           onCellChord={handleCellChord}

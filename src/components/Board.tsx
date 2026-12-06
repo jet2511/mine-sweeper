@@ -1,11 +1,12 @@
-import React, { useState, useRef, useCallback } from 'react';
-import type { CellState, GameTheme } from '../types/minesweeper';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
+import type { CellState, GameTheme, GameStatus } from '../types/minesweeper';
 import { Cell } from './Cell';
 import { getAdjacentCoords } from '../utils/minesweeperLogic';
 
 interface BoardProps {
   board: CellState[][];
   theme: GameTheme;
+  gameStatus?: GameStatus;
   onCellClick: (row: number, col: number) => void;
   onCellRightClick: (row: number, col: number) => void;
   onCellChord: (row: number, col: number) => void;
@@ -14,6 +15,7 @@ interface BoardProps {
 export const Board: React.FC<BoardProps> = ({
   board,
   theme,
+  gameStatus,
   onCellClick,
   onCellRightClick,
   onCellChord,
@@ -22,6 +24,10 @@ export const Board: React.FC<BoardProps> = ({
   const cols = board[0]?.length || 0;
 
   const [pressedCoords, setPressedCoords] = useState<Set<string>>(new Set());
+  const boardRef = useRef(board);
+  useEffect(() => {
+    boardRef.current = board;
+  }, [board]);
   const chordButtonsRef = useRef<boolean>(false);
   const suppressNextClickRef = useRef<boolean>(false);
   const suppressNextContextMenuRef = useRef<boolean>(false);
@@ -36,16 +42,17 @@ export const Board: React.FC<BoardProps> = ({
     }
 
     if (isMiddleButton || isBothButtons) {
+      const currentBoard = boardRef.current;
       const adjacent = getAdjacentCoords(row, col, rows, cols);
       const newPressed = new Set<string>();
       for (const [ar, ac] of adjacent) {
-        if (!board[ar][ac].isRevealed && !board[ar][ac].isFlagged) {
+        if (!currentBoard[ar][ac].isRevealed && !currentBoard[ar][ac].isFlagged) {
           newPressed.add(`${ar},${ac}`);
         }
       }
       setPressedCoords(newPressed);
     }
-  }, [board, cols, rows]);
+  }, [cols, rows]);
 
   const handleMouseUp = useCallback((e: React.MouseEvent, row: number, col: number) => {
     if (e.button === 1 || chordButtonsRef.current) {
@@ -78,7 +85,7 @@ export const Board: React.FC<BoardProps> = ({
   }, [onCellRightClick]);
 
   return (
-    <div className={`board-bezel theme-${theme}`}>
+    <div className={`board-bezel theme-${theme} ${gameStatus === 'won' ? 'board-won' : ''}`}>
       <div
         className="board-grid"
         style={{
