@@ -3,6 +3,7 @@ import type { GameStatistics, Difficulty } from '../../types/minesweeper';
 
 interface StatsDialogProps {
   stats: GameStatistics;
+  currentDifficulty?: Difficulty;
   isOpen: boolean;
   onClose: () => void;
   onReset: () => void;
@@ -10,11 +11,12 @@ interface StatsDialogProps {
 
 export const StatsDialog: React.FC<StatsDialogProps> = ({
   stats,
+  currentDifficulty = 'expert',
   isOpen,
   onClose,
   onReset,
 }) => {
-  const [selectedDiff, setSelectedDiff] = useState<Difficulty>('expert');
+  const [selectedDiff, setSelectedDiff] = useState<Difficulty>(currentDifficulty);
 
   if (!isOpen) return null;
 

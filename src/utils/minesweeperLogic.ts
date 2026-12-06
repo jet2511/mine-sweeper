@@ -136,6 +136,7 @@ export function revealCell(
         if (cell.isMine) {
           if (!cell.isFlagged) {
             cell.isRevealed = true;
+            cell.isQuestion = false;
           }
         } else if (cell.isFlagged) {
           cell.isWrongFlag = true;
@@ -151,8 +152,9 @@ export function revealCell(
   target.isRevealed = true;
   let revealedCount = 1;
 
-  while (queue.length > 0) {
-    const [r, c] = queue.shift()!;
+  let head = 0;
+  while (head < queue.length) {
+    const [r, c] = queue[head++];
     const cell = board[r][c];
 
     // If this cell has 0 neighbor mines, cascade to all unrevealed unflagged neighbors
@@ -178,6 +180,7 @@ export function revealCell(
       for (let c = 0; c < cols; c++) {
         if (board[r][c].isMine) {
           board[r][c].isFlagged = true;
+          board[r][c].isQuestion = false;
         }
       }
     }

@@ -49,16 +49,34 @@ export function saveSettings(settings: GameSettings): void {
   }
 }
 
+function createDefaultStats(): GameStatistics {
+  return {
+    beginner: { ...DEFAULT_DIFF_STATS },
+    intermediate: { ...DEFAULT_DIFF_STATS },
+    expert: { ...DEFAULT_DIFF_STATS },
+    custom: { ...DEFAULT_DIFF_STATS },
+  };
+}
+
 export function loadStats(): GameStatistics {
+  const defaults = createDefaultStats();
   try {
     const raw = localStorage.getItem(STATS_KEY);
     if (raw) {
-      return { ...DEFAULT_STATS, ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return {
+          beginner: { ...defaults.beginner, ...(parsed.beginner ?? {}) },
+          intermediate: { ...defaults.intermediate, ...(parsed.intermediate ?? {}) },
+          expert: { ...defaults.expert, ...(parsed.expert ?? {}) },
+          custom: { ...defaults.custom, ...(parsed.custom ?? {}) },
+        };
+      }
     }
   } catch (e) {
     console.warn('Failed to load stats from localStorage', e);
   }
-  return DEFAULT_STATS;
+  return defaults;
 }
 
 export function saveStats(stats: GameStatistics): void {
@@ -97,6 +115,7 @@ export function recordGameResult(
 }
 
 export function resetStats(): GameStatistics {
-  saveStats(DEFAULT_STATS);
-  return DEFAULT_STATS;
+  const fresh = createDefaultStats();
+  saveStats(fresh);
+  return fresh;
 }

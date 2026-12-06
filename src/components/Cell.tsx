@@ -10,7 +10,7 @@ interface CellProps {
   onRightClick: (e: React.MouseEvent, r: number, c: number) => void;
   onMouseDown: (e: React.MouseEvent, r: number, c: number) => void;
   onMouseUp: (e: React.MouseEvent, r: number, c: number) => void;
-  onMouseEnter: (r: number, c: number) => void;
+  onDoubleClick?: (r: number, c: number) => void;
 }
 
 export const Cell: React.FC<CellProps> = React.memo(({
@@ -21,7 +21,7 @@ export const Cell: React.FC<CellProps> = React.memo(({
   onRightClick,
   onMouseDown,
   onMouseUp,
-  onMouseEnter,
+  onDoubleClick,
 }) => {
   const { row, col, isMine, isRevealed, isFlagged, isQuestion, isExploded, isWrongFlag, neighborMines } = cell;
 
@@ -31,12 +31,11 @@ export const Cell: React.FC<CellProps> = React.memo(({
     if (!isRevealed) {
       classes.push('unrevealed');
       if (isPressed) classes.push('pressed');
+      if (isWrongFlag) classes.push('wrong-flag');
     } else {
       classes.push('revealed');
       if (isExploded) {
         classes.push('exploded');
-      } else if (isWrongFlag) {
-        classes.push('wrong-flag');
       } else if (neighborMines > 0 && !isMine) {
         classes.push(`num-${neighborMines}`);
       }
@@ -48,14 +47,15 @@ export const Cell: React.FC<CellProps> = React.memo(({
   const renderContent = () => {
     // If flagged
     if (isFlagged) {
+      const icon = theme === 'blue-flower' ? <FlowerIcon size={18} /> : <FlagIcon size={18} />;
       if (isWrongFlag) {
         return (
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <FlagIcon size={18} />
+            {icon}
           </div>
         );
       }
-      return theme === 'blue-flower' ? <FlowerIcon size={18} /> : <FlagIcon size={18} />;
+      return icon;
     }
 
     // If question mark
@@ -84,7 +84,7 @@ export const Cell: React.FC<CellProps> = React.memo(({
       onContextMenu={(e) => onRightClick(e, row, col)}
       onMouseDown={(e) => onMouseDown(e, row, col)}
       onMouseUp={(e) => onMouseUp(e, row, col)}
-      onMouseEnter={() => onMouseEnter(row, col)}
+      onDoubleClick={() => onDoubleClick?.(row, col)}
       data-row={row}
       data-col={col}
     >
