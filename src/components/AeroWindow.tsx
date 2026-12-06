@@ -74,7 +74,11 @@ export const AeroWindow: React.FC<AeroWindowProps> = ({
   return (
     <div
       className={`aero-window ${isMaximized ? 'maximized' : ''} ${isShaking ? 'window-shake' : ''}`}
-      onAnimationEnd={() => setIsShaking(false)}
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget && e.animationName === 'windowShake') {
+          setIsShaking(false);
+        }
+      }}
       style={
         isMaximized
           ? {
